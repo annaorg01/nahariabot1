@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מערכת תובנות וצ'אט - עיריית נהריה</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .dashboard-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        .chat-bubble {
+            max-width: 85%;
+            padding: 10px 16px;
+            border-radius: 20px;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+        .user-bubble {
+            background-color: #3b82f6;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .bot-bubble {
+            background-color: #e5e7eb;
+            color: #1f2937;
+            border-bottom-left-radius: 4px;
+        }
+        .typewriter-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 1.2em;
+            background-color: #3b82f6;
+            animation: blink 0.7s infinite;
+            margin-left: 2px;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        #chat-input:focus {
+            outline: none;
+            box-shadow: none;
+            border-color: #3b82f6;
+        }
+        .loading-dots span {
+            animation-name: blink;
+            animation-duration: 1.4s;
+            animation-iteration-count: infinite;
+            animation-fill-mode: both;
+        }
+        .loading-dots span:nth-child(2) {
+            animation-delay: .2s;
+        }
+        .loading-dots span:nth-child(3) {
+            animation-delay: .4s;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl font-bold text-gray-800">מערכת תובנות להנהלה</h1>
+            <p class="text-lg text-gray-500">עיריית נהריה - מופעל על ידי code-cal</p>
+        </header>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Left Column: Dashboard Cards -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Card 1: Pniyot Moked -->
+                <div class="dashboard-card p-5">
+                    <h3 class="text-lg font-bold text-gray-700 mb-2">פניות למוקד 106</h3>
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500">פניות פתוחות</span>
+                        <span id="open-tickets" class="text-2xl font-bold text-red-500"></span>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <span class="text-gray-500">סה"כ פניות (חודשי)</span>
+                        <span id="total-tickets" class="text-2xl font-bold text-blue-500"></span>
+                    </div>
+                    <div class="mt-4">
+                        <canvas id="ticketsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Card 2: Gviya -->
+                <div class="dashboard-card p-5">
+                    <h3 class="text-lg font-bold text-gray-700 mb-2">נתוני גבייה (ארנונה)</h3>
+                     <div class="flex items-center justify-between">
+                        <span class="text-gray-500">אחוז גבייה שנתי</span>
+                        <span id="collection-rate" class="text-3xl font-bold text-green-600"></span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                        <div id="collection-bar" class="bg-green-600 h-2.5 rounded-full"></div>
+                    </div>
+                     <p class="text-xs text-gray-400 mt-2 text-left">יעד: 95%</p>
+                </div>
+                 <!-- Card 3: Demographics -->
+                <div class="dashboard-card p-5">
+                    <h3 class="text-lg font-bold text-gray-700 mb-2">נתונים דמוגרפיים</h3>
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500">סה"כ תושבים</span>
+                        <span id="total-population" class="text-2xl font-bold text-indigo-500"></span>
+                    </div>
+                    <div class="mt-4">
+                        <canvas id="ageChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Chatbot -->
+            <div class="lg:col-span-2 dashboard-card flex flex-col h-[75vh]">
+                <div class="p-4 border-b">
+                    <h2 class="text-xl font-bold text-gray-800">צ'אט תובנות</h2>
+                    <p class="text-sm text-gray-500">שאל אותי כל דבר על נתוני העיר. נסה: "כמה תאונות היו ברחוב הרצל?"</p>
+                </div>
+                <!-- Chat messages area -->
+                <div id="chat-window" class="flex-1 p-6 space-y-4 overflow-y-auto">
+                    <!-- Messages will be appended here -->
+                </div>
+                <!-- Chat input area -->
+                <div class="p-4 bg-gray-50 border-t rounded-b-xl">
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="chat-input" class="w-full pr-4 pl-4 py-3 border border-gray-300 rounded-full focus:ring-2 focus:ring-blue-400" placeholder="הקלד את שאלתך כאן...">
+                        <button id="send-btn" class="p-3 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
+                        </button>
+                         <button id="gemini-btn" title="הפק הצעה אסטרטגית" class="p-3 bg-purple-500 text-white rounded-full hover:bg-purple-600 transition-colors shrink-0">
+                            ✨
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+// --- KNOWLEDGE BASE FROM UPLOADED FILES ---
+const knowledgeBase = {
+    callCenterTickets: [
+        { "מספר פנייה": 1001, "תאריך": "01/02/2025", "סוג הפנייה": "מפגע תברואתי", "סטטוס": "בטיפול", "כתובת": "הרצל 45", "מחלקה מטפלת": "תברואה", "זמן טיפול ממוצע (שעות)": 12 },
+        { "מספר פנייה": 1002, "תאריך": "02/02/2025", "סוג הפנייה": "תאורה לא פועלת", "סטטוס": "טופל", "כתובת": "ויצמן 10", "מחלקה מטפלת": "תשתיות", "זמן טיפול ממוצע (שעות)": 6 },
+        { "מספר פנייה": 1003, "תאריך": "03/02/2025", "סוג הפנייה": "רעש חריג", "סטטוס": "סגור", "כתובת": "דוד המלך 8", "מחלקה מטפלת": "פיקוח עירוני", "זמן טיפול ממוצע (שעות)": 4 },
+        { "מספר פנייה": 1004, "תאריך": "05/02/2025", "סוג הפנייה": "סתימה בבור ניקוז", "סטטוס": "בטיפול", "כתובת": "שדרות הגעתון 92", "מחלקה מטפלת": "מים וביוב", "זמן טיפול ממוצע (שעות)": 10 },
+        { "מספר פנייה": 1005, "תאריך": "06/02/2025", "סוג הפנייה": "תלונה על ריח לא נעים", "סטטוס": "טופל", "כתובת": "בלפור 33", "מחלקה מטפלת": "איכות סביבה", "זמן טיפול ממוצע (שעות)": 8 },
+        { "מספר פנייה": 1006, "תאריך": "07/02/2025", "סוג הפנייה": "פח אשפה חסר", "סטטוס": "בטיפול", "כתובת": "אחד העם 15", "מחלקה מטפלת": "תברואה", "זמן טיפול ממוצע (שעות)": 11 },
+        { "מספר פנייה": 1007, "תאריך": "08/02/2025", "סוג הפנייה": "כלב משוטט", "סטטוס": "סגור", "כתובת": "הרב קוק 19", "מחלקה מטפלת": "וטרינריה", "זמן טיפול ממוצע (שעות)": 5 },
+        { "מספר פנייה": 1008, "תאריך": "09/02/2025", "סוג הפנייה": "מדרכה שבורה", "סטטוס": "בטיפול", "כתובת": "הנרייטה סולד 3", "מחלקה מטפלת": "תשתיות", "זמן טיפול ממוצע (שעות)": 14 }
+    ],
+    treasuryHistory: [
+        { "שנה": 2024, "סך תקציב שנתי (₪)": 410000000, "הוצאות בפועל (₪)": 404000000, "הכנסות מארנונה (₪)": 205000000, "תמיכות ממשלה (₪)": 49000000 },
+        { "שנה": 2025, "סך תקציב שנתי (₪)": 426000000, "הוצאות בפועל (₪)": 419000000, "הכנסות מארנונה (₪)": 213000000, "תמיכות ממשלה (₪)": 229000000 }
+    ],
+    collectionHistory: [
+        { "שנה": 2024, "אזור": "מרכז העיר", "אחוז גבייה מארנונה (%)": 94, "חובות פתוחים (₪)": 2300000, "מספר התראות משפטיות": 12 },
+        { "שנה": 2024, "אזור": "דרום העיר", "אחוז גבייה מארנונה (%)": 89, "חובות פתוחים (₪)": 3500000, "מספר התראות משפטיות": 28 },
+        { "שנה": 2025, "אזור": "מרכז העיר", "אחוז גבייה מארנונה (%)": 95, "חובות פתוחים (₪)": 2150000, "מספר התראות משפטיות": 11 }
+    ],
+    demographicsHistory: [
+        { "שנה": 2024, "אוכלוסייה כוללת": 64800, "אחוז צעירים (0–18)": 29, "אחוז מבוגרים (65+)": 18, "ממוצע נפשות למשפחה": 3 },
+        { "שנה": 2025, "אוכלוסייה כוללת": 65500, "אחוז צעירים (0–18)": 29, "אחוז מבוגרים (65+)": 18, "ממוצע נפשות למשפחה": 2.9 }
+    ],
+    trafficAccidents: [
+        { "תאריך": "05/03/2025", "מיקום": "צומת ויצמן-גולומב", "סוג תאונה": "חזיתית", "פצועים": 2, "הרוגים": 0, "תנאי דרך": "רטוב" },
+        { "תאריך": "14/04/2025", "מיקום": "שדרות הגעתון", "סוג תאונה": "הולך רגל", "פצועים": 1, "הרוגים": 0, "תנאי דרך": "יבש" },
+        { "תאריך": "22/05/2025", "מיקום": "הרצל 70", "סוג תאונה": "התנגשות אחורית", "פצועים": 3, "הרוגים": 0, "תנאי דרך": "יבש" },
+        { "תאריך": "03/06/2025", "מיקום": "יצחק שמיר 18", "סוג תאונה": "איבוד שליטה", "פצועים": 0, "הרוגים": 1, "תנאי דרך": "רטוב" },
+        { "תאריך": "09/07/2025", "מיקום": "חיים וייצמן 24", "סוג תאונה": "חזית-צד", "פצועים": 2, "הרוגים": 0, "תנאי דרך": "יבש" }
+    ],
+    businessLicenses: [
+        { "מספר רישיון": 5012, "שם עסק": "קפה נהריה", "תחום": "בית קפה", "סטטוס רישיון": "בתוקף", "תוקף רישיון עד": "31/12/2025", "כתובת": "הגעתון 90" },
+        { "מספר רישיון": 5023, "שם עסק": "תיבת החומוס", "תחום": "מסעדה", "סטטוס רישיון": "ממתין לחידוש", "תוקף רישיון עד": "15/01/2026", "כתובת": "שבי ציון 12" },
+        { "מספר רישיון": 5027, "שם עסק": "המבורגר גולד", "תחום": "מזון מהיר", "סטטוס רישיון": "בתוקף", "תוקף רישיון עד": "31/07/2026", "כתובת": "ויצמן 45" },
+        { "מספר רישיון": 5040, "שם עסק": "בר \"אל הים\"", "תחום": "בילויים", "סטטוס רישיון": "מושהה", "תוקף רישיון עד": "01/09/2025", "כתובת": "טיילת נהריה 2" }
+    ],
+    wasteHistory: [
+        { "חודש": "יולי 2025", "כמויות אשפה (טון)": 3260, "עלות פינוי חודשית (₪)": 450000, "נקודות איסוף פעילות": 55 },
+        { "חודש": "אוגוסט 2025", "כמויות אשפה (טון)": 3300, "עלות פינוי חודשית (₪)": 452000, "נקודות איסוף פעילות": 56 }
+    ],
+    schools: [
+        { "שם בית ספר": "תיכון יצחק שמיר", "סוג מוסד": "תיכון", "מספר תלמידים": 820, "ממוצע בגרות (%)": 72, "כתובת": "הרצל 12" },
+        { "שם בית ספר": "תיכון נהריה חדש", "סוג מוסד": "תיכון", "מספר תלמידים": 740, "ממוצע בגרות (%)": 77, "כתובת": "הגעתון 33" },
+        { "שם בית ספר": "חט\"ב נאות נהריה", "סוג מוסד": "חטיבת ביניים", "מספר תלמידים": 600, "ממוצע בגרות (%)": null, "כתובת": "אחד העם 16" },
+        { "שם בית ספר": "בי\"ס גלים", "סוג מוסד": "יסודי", "מספר תלמידים": 430, "ממוצע בגרות (%)": null, "כתובת": "שבי ציון 19" }
+    ]
+};
+
+// --- DOM ELEMENTS ---
+const openTicketsEl = document.getElementById('open-tickets');
+const totalTicketsEl = document.getElementById('total-tickets');
+const collectionRateEl = document.getElementById('collection-rate');
+const collectionBarEl = document.getElementById('collection-bar');
+const totalPopulationEl = document.getElementById('total-population');
+const chatWindow = document.getElementById('chat-window');
+const chatInput = document.getElementById('chat-input');
+const sendBtn = document.getElementById('send-btn');
+const geminiBtn = document.getElementById('gemini-btn');
+
+
+// --- INITIALIZE DASHBOARD ---
+function initDashboard() {
+    // Calculate dashboard stats from the detailed knowledge base
+    const openTickets = knowledgeBase.callCenterTickets.filter(t => t['סטטוס'] === 'בטיפול').length;
+    const totalTickets = knowledgeBase.callCenterTickets.length;
+    
+    const latestTreasuryData = knowledgeBase.treasuryHistory.find(d => d['שנה'] === 2025);
+    // Assuming target is the sum of collected + government support related to arnona
+    const arnonaTarget2025 = latestTreasuryData['תמיכות ממשלה (₪)']; 
+    const collectedArnona = latestTreasuryData['הכנסות מארנונה (₪)'];
+    const collectionRate = Math.round((collectedArnona / arnonaTarget2025) * 100);
+
+    const latestDemographics = knowledgeBase.demographicsHistory.find(d => d['שנה'] === 2025);
+    const totalPopulation = latestDemographics['אוכלוסייה כוללת'];
+    
+    openTicketsEl.textContent = openTickets;
+    totalTicketsEl.textContent = totalTickets;
+    collectionRateEl.textContent = `${collectionRate}%`;
+    collectionBarEl.style.width = `${collectionRate}%`;
+    totalPopulationEl.textContent = totalPopulation.toLocaleString();
+
+    initTicketsChart();
+    initAgeChart();
+
+    addBotMessage("שלום, אני מערכת התובנות של עיריית נהריה. מאגר הידע שלי עודכן עם הנתונים המלאים. איך אוכל לעזור?");
+}
+
+// --- CHARTS INITIALIZATION ---
+function initTicketsChart() {
+    const ticketCounts = knowledgeBase.callCenterTickets.reduce((acc, ticket) => {
+        const type = ticket['סוג הפנייה'];
+        acc[type] = (acc[type] || 0) + 1;
+        return acc;
+    }, {});
+    
+    const ctx = document.getElementById('ticketsChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(ticketCounts),
+            datasets: [{
+                label: 'פניות לפי קטגוריה',
+                data: Object.values(ticketCounts),
+                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#6b7280'],
+                borderColor: '#ffffff',
+                borderWidth: 2
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { family: "'Assistant', sans-serif" } } } } }
+    });
+}
+
+function initAgeChart() {
+    const latestDemographics = knowledgeBase.demographicsHistory.find(d => d['שנה'] === 2025);
+    const totalPopulation = latestDemographics['אוכלוסייה כוללת'];
+    const youngPercent = latestDemographics['אחוז צעירים (0–18)'];
+    const seniorPercent = latestDemographics['אחוז מבוגרים (65+)'];
+    const adultPercent = 100 - youngPercent - seniorPercent;
+
+    const ageData = {
+        'צעירים (0-18)': Math.round(totalPopulation * (youngPercent / 100)),
+        'בוגרים (19-64)': Math.round(totalPopulation * (adultPercent / 100)),
+        'גיל הזהב (65+)': Math.round(totalPopulation * (seniorPercent / 100))
+    };
+
+    const ctx = document.getElementById('ageChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(ageData),
+            datasets: [{
+                label: 'אוכלוסייה לפי גיל',
+                data: Object.values(ageData),
+                backgroundColor: '#a78bfa',
+                borderRadius: 4
+            }]
+        },
+        options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { family: "'Assistant', sans-serif" } } }, y: { ticks: { font: { family: "'Assistant', sans-serif" } } } } }
+    });
+}
+
+// --- GEMINI API INTEGRATION ---
+const API_KEY ="AIzaSyD7he1t-eLRUPOjUvbSfImIBLhKelaoQbw"; // In a real app, this should be handled securely. Left empty for this environment.
+const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${API_KEY}`;
+
+async function callGeminiAPI(systemPrompt, userPrompt) {
+    const payload = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ parts: [{ text: userPrompt }] }]
+    };
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            console.error("API Error Response:", await response.text());
+            return `שגיאה: לא ניתן היה ליצור קשר עם שירות code-cal. (סטטוס: ${response.status})`;
+        }
+
+        const result = await response.json();
+        const candidate = result.candidates?.[0];
+        
+        if (candidate && candidate.content?.parts?.[0]?.text) {
+            return candidate.content.parts[0].text;
+        } else {
+            console.error("Invalid API response structure:", result);
+            return "מצטער, קיבלתי תשובה לא צפויה מהשרת. נסה שוב מאוחר יותר.";
+        }
+    } catch (error) {
+        console.error("Fetch Error:", error);
+        return "שגיאת רשת. בדוק את חיבור האינטרנט שלך.";
+    }
+}
+
+
+// --- CHATBOT LOGIC ---
+
+async function handleUserInput() {
+    const query = chatInput.value.trim();
+    if (query === "") return;
+
+    addUserMessage(query);
+    chatInput.value = "";
+    chatInput.disabled = true;
+    sendBtn.disabled = true;
+
+    addBotLoadingMessage();
+    
+    const response = await generateBotResponse(query);
+    removeBotLoadingMessage();
+    addBotMessage(response);
+
+    chatInput.disabled = false;
+    sendBtn.disabled = false;
+    chatInput.focus();
+}
+
+async function handleStrategicSuggestion() {
+    const query = "Analyze all the provided data for Nahariya, identify the single most pressing issue, and propose a concrete 3-step strategic action plan to address it. Explain your reasoning for choosing this issue.";
+    addUserMessage("✨ הפק הצעה אסטרטגית");
+    
+    chatInput.disabled = true;
+    sendBtn.disabled = true;
+    
+    addBotLoadingMessage();
+    
+    const response = await generateBotResponse(query);
+    removeBotLoadingMessage();
+    addBotMessage(response);
+    
+    chatInput.disabled = false;
+    sendBtn.disabled = false;
+    chatInput.focus();
+}
+
+
+async function generateBotResponse(query) {
+    const systemPrompt = `You are 'InsightBot', a helpful AI assistant for the management of Nahariya municipality. Your goal is to answer questions and provide data-driven insights based *only* on the JSON knowledge base provided. Be concise, professional, and speak in Hebrew. When asked for an 'insight' (תובנה), don't just state data, but also suggest a potential implication or action. Format your response clearly. Do not make up any data not present in the provided JSON. The keys in the JSON are in Hebrew, so you must use them correctly in your analysis.`;
+    
+    const userPrompt = `
+        Here is the current municipal knowledge base:
+        ${JSON.stringify(knowledgeBase, null, 2)}
+
+        Based *only* on this data, answer the following user query: "${query}"
+    `;
+
+    const response = await callGeminiAPI(systemPrompt, userPrompt);
+    return response;
+}
+
+
+// --- CHAT UI FUNCTIONS ---
+function addUserMessage(message) {
+    const bubble = document.createElement('div');
+    bubble.className = 'flex justify-end';
+    bubble.innerHTML = `<div class="chat-bubble user-bubble">${message}</div>`;
+    chatWindow.appendChild(bubble);
+    scrollToBottom();
+}
+
+function addBotMessage(message) {
+    const bubbleWrapper = document.createElement('div');
+    bubbleWrapper.className = 'flex justify-start';
+    
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble bot-bubble';
+    
+    bubbleWrapper.appendChild(bubble);
+    chatWindow.appendChild(bubbleWrapper);
+
+    typewriterEffect(bubble, message);
+}
+
+function addBotLoadingMessage() {
+    const bubbleWrapper = document.createElement('div');
+    bubbleWrapper.id = 'loading-bubble';
+    bubbleWrapper.className = 'flex justify-start';
+    bubbleWrapper.innerHTML = `
+        <div class="chat-bubble bot-bubble">
+            <div class="loading-dots flex items-center justify-center gap-1">
+                <span class="w-2 h-2 bg-gray-500 rounded-full"></span>
+                <span class="w-2 h-2 bg-gray-500 rounded-full"></span>
+                <span class="w-2 h-2 bg-gray-500 rounded-full"></span>
+            </div>
+        </div>
+    `;
+    chatWindow.appendChild(bubbleWrapper);
+    scrollToBottom();
+}
+
+function removeBotLoadingMessage() {
+    const loadingBubble = document.getElementById('loading-bubble');
+    if (loadingBubble) {
+        loadingBubble.remove();
+    }
+}
+
+function typewriterEffect(element, text) {
+    let i = 0;
+    element.innerHTML = "";
+    const cursor = document.createElement('span');
+    cursor.className = 'typewriter-cursor';
+    element.appendChild(cursor);
+
+    function type() {
+        if (i < text.length) {
+            element.insertBefore(document.createTextNode(text.charAt(i)), cursor);
+            i++;
+            setTimeout(type, 15);
+        } else {
+            cursor.remove();
+        }
+        scrollToBottom();
+    }
+    type();
+}
+
+function scrollToBottom() {
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+// --- EVENT LISTENERS ---
+sendBtn.addEventListener('click', handleUserInput);
+chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        handleUserInput();
+    }
+});
+geminiBtn.addEventListener('click', handleStrategicSuggestion);
+
+// --- RUN ---
+document.addEventListener('DOMContentLoaded', initDashboard);
+
+</script>
+</body>
+</html>
