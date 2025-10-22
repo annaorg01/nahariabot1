@@ -70,6 +70,13 @@
         .loading-dots span:nth-child(3) {
             animation-delay: .4s;
         }
+        /* Modal Styles */
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease;
+        }
     </style>
 </head>
 <body class="p-4 sm:p-6 lg:p-8">
@@ -77,14 +84,43 @@
         <!-- Header -->
         <header class="mb-8 text-center">
             <h1 class="text-4xl font-bold text-gray-800">מערכת תובנות להנהלה</h1>
-            <p class="text-lg text-gray-500">עיריית נהריה - מופעל על ידי code-cal</p>
+            <p class="text-lg text-gray-500">עיריית נהריה - מופעל על ידי code-cal by mashcal</p>
         </header>
 
-        <!-- Main Content Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Content Layout -->
+        <div class="space-y-6">
             
-            <!-- Left Column: Dashboard Cards -->
-            <div class="lg:col-span-1 space-y-6">
+            <!-- Top Section: Chatbot -->
+            <div class="dashboard-card flex flex-col h-[65vh]">
+                <div class="p-4 border-b">
+                    <h2 class="text-xl font-bold text-gray-800">צ'אט תובנות</h2>
+                    <p class="text-sm text-gray-500">שאל אותי כל דבר על נתוני העיר. נסה: "כמה תאונות היו ברחוב הרצל?"</p>
+                </div>
+                <!-- Chat messages area -->
+                <div id="chat-window" class="flex-1 p-6 space-y-4 overflow-y-auto">
+                    <!-- Messages will be appended here -->
+                </div>
+                <!-- Chat input area -->
+                <div class="p-4 bg-gray-50 border-t rounded-b-xl">
+                    <div class="flex items-center gap-2">
+                        <button id="add-data-btn" title="הוסף נתונים" class="p-3 bg-gray-500 text-white rounded-full hover:bg-gray-600 transition-colors shrink-0">
+                           <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
+                        </button>
+                        <input type="text" id="chat-input" class="w-full pr-4 pl-4 py-3 border border-gray-300 rounded-full focus:ring-2 focus:ring-blue-400" placeholder="הקלד את שאלתך כאן...">
+                        <button id="send-btn" class="p-3 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
+                        </button>
+                         <button id="gemini-btn" title="הפק הצעה אסטרטגית" class="p-3 bg-purple-500 text-white rounded-full hover:bg-purple-600 transition-colors shrink-0">
+                            ✨
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Dashboard Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <!-- Card 1: Pniyot Moked -->
                 <div class="dashboard-card p-5">
                     <h3 class="text-lg font-bold text-gray-700 mb-2">פניות למוקד 106</h3>
@@ -93,7 +129,7 @@
                         <span id="open-tickets" class="text-2xl font-bold text-red-500"></span>
                     </div>
                     <div class="flex items-center justify-between mt-2">
-                        <span class="text-gray-500">סה"כ פניות (חודשי)</span>
+                        <span class="text-gray-500">סה"כ פניות רשומות</span>
                         <span id="total-tickets" class="text-2xl font-bold text-blue-500"></span>
                     </div>
                     <div class="mt-4">
@@ -113,6 +149,7 @@
                     </div>
                      <p class="text-xs text-gray-400 mt-2 text-left">יעד: 95%</p>
                 </div>
+
                  <!-- Card 3: Demographics -->
                 <div class="dashboard-card p-5">
                     <h3 class="text-lg font-bold text-gray-700 mb-2">נתונים דמוגרפיים</h3>
@@ -126,31 +163,30 @@
                 </div>
             </div>
 
-            <!-- Right Column: Chatbot -->
-            <div class="lg:col-span-2 dashboard-card flex flex-col h-[75vh]">
-                <div class="p-4 border-b">
-                    <h2 class="text-xl font-bold text-gray-800">צ'אט תובנות</h2>
-                    <p class="text-sm text-gray-500">שאל אותי כל דבר על נתוני העיר. נסה: "כמה תאונות היו ברחוב הרצל?"</p>
-                </div>
-                <!-- Chat messages area -->
-                <div id="chat-window" class="flex-1 p-6 space-y-4 overflow-y-auto">
-                    <!-- Messages will be appended here -->
-                </div>
-                <!-- Chat input area -->
-                <div class="p-4 bg-gray-50 border-t rounded-b-xl">
-                    <div class="flex items-center gap-2">
-                        <input type="text" id="chat-input" class="w-full pr-4 pl-4 py-3 border border-gray-300 rounded-full focus:ring-2 focus:ring-blue-400" placeholder="הקלד את שאלתך כאן...">
-                        <button id="send-btn" class="p-3 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
-                        </button>
-                         <button id="gemini-btn" title="הפק הצעה אסטרטגית" class="p-3 bg-purple-500 text-white rounded-full hover:bg-purple-600 transition-colors shrink-0">
-                            ✨
-                        </button>
-                    </div>
+        </div>
+    </div>
+
+    <!-- Add Data Modal -->
+    <div id="data-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden modal-overlay">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-lg p-6 modal-content scale-95">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">הוספת נתונים למאגר הידע (באופן זמני)</h3>
+                <button id="close-modal-btn" class="text-gray-500 hover:text-gray-800">&times;</button>
+            </div>
+            <div>
+                <label for="data-category-select" class="block text-sm font-medium text-gray-700 mb-1">בחר קטגוריה:</label>
+                <select id="data-category-select" class="w-full p-2 border border-gray-300 rounded-md mb-4"></select>
+                
+                <label for="data-textarea" class="block text-sm font-medium text-gray-700 mb-1">הדבק נתונים בפורמט CSV:</label>
+                <textarea id="data-textarea" rows="8" class="w-full p-2 border border-gray-300 rounded-md" placeholder="שורה ראשונה: כותרות מופרדות בפסיק&#10;שורה שנייה: נתונים מופרדים בפסיק..."></textarea>
+                
+                <div class="mt-6 flex justify-end gap-3">
+                    <button id="add-data-form-btn" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">הוסף ועדכן</button>
                 </div>
             </div>
         </div>
     </div>
+
 
 <script>
 // --- KNOWLEDGE BASE FROM UPLOADED FILES ---
@@ -213,21 +249,43 @@ const chatWindow = document.getElementById('chat-window');
 const chatInput = document.getElementById('chat-input');
 const sendBtn = document.getElementById('send-btn');
 const geminiBtn = document.getElementById('gemini-btn');
+// Modal Elements
+const addDataBtn = document.getElementById('add-data-btn');
+const dataModal = document.getElementById('data-modal');
+const closeModalBtn = document.getElementById('close-modal-btn');
+const addDataFormBtn = document.getElementById('add-data-form-btn');
+const dataCategorySelect = document.getElementById('data-category-select');
+const dataTextarea = document.getElementById('data-textarea');
+let ticketsChartInstance, ageChartInstance;
 
+// Map from knowledgeBase keys to user-friendly names
+const categoryDisplayNames = {
+    callCenterTickets: 'פניות למוקד',
+    treasuryHistory: 'נתוני גזברות',
+    collectionHistory: 'נתוני גבייה',
+    demographicsHistory: 'נתונים דמוגרפיים',
+    trafficAccidents: 'תאונות דרכים',
+    businessLicenses: 'רישוי עסקים',
+    wasteHistory: 'נתוני אשפה',
+    schools: 'בתי ספר'
+};
 
 // --- INITIALIZE DASHBOARD ---
 function initDashboard() {
+    // Destroy existing charts if they exist
+    if (ticketsChartInstance) ticketsChartInstance.destroy();
+    if (ageChartInstance) ageChartInstance.destroy();
+
     // Calculate dashboard stats from the detailed knowledge base
     const openTickets = knowledgeBase.callCenterTickets.filter(t => t['סטטוס'] === 'בטיפול').length;
     const totalTickets = knowledgeBase.callCenterTickets.length;
     
-    const latestTreasuryData = knowledgeBase.treasuryHistory.find(d => d['שנה'] === 2025);
-    // Assuming target is the sum of collected + government support related to arnona
+    const latestTreasuryData = knowledgeBase.treasuryHistory.find(d => d['שנה'] === 2025) || knowledgeBase.treasuryHistory[knowledgeBase.treasuryHistory.length -1];
     const arnonaTarget2025 = latestTreasuryData['תמיכות ממשלה (₪)']; 
     const collectedArnona = latestTreasuryData['הכנסות מארנונה (₪)'];
     const collectionRate = Math.round((collectedArnona / arnonaTarget2025) * 100);
 
-    const latestDemographics = knowledgeBase.demographicsHistory.find(d => d['שנה'] === 2025);
+    const latestDemographics = knowledgeBase.demographicsHistory.find(d => d['שנה'] === 2025) || knowledgeBase.demographicsHistory[knowledgeBase.demographicsHistory.length-1];
     const totalPopulation = latestDemographics['אוכלוסייה כוללת'];
     
     openTicketsEl.textContent = openTickets;
@@ -238,9 +296,17 @@ function initDashboard() {
 
     initTicketsChart();
     initAgeChart();
-
-    addBotMessage("שלום, אני מערכת התובנות של עיריית נהריה. מאגר הידע שלי עודכן עם הנתונים המלאים. איך אוכל לעזור?");
 }
+
+function populateCategorySelect() {
+    for (const key in categoryDisplayNames) {
+        const option = document.createElement('option');
+        option.value = key;
+        option.textContent = categoryDisplayNames[key];
+        dataCategorySelect.appendChild(option);
+    }
+}
+
 
 // --- CHARTS INITIALIZATION ---
 function initTicketsChart() {
@@ -251,24 +317,37 @@ function initTicketsChart() {
     }, {});
     
     const ctx = document.getElementById('ticketsChart').getContext('2d');
-    new Chart(ctx, {
+    ticketsChartInstance = new Chart(ctx, {
         type: 'doughnut',
         data: {
             labels: Object.keys(ticketCounts),
             datasets: [{
                 label: 'פניות לפי קטגוריה',
                 data: Object.values(ticketCounts),
-                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#6b7280'],
+                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#6b7280', '#ec4899', '#f97316'],
                 borderColor: '#ffffff',
                 borderWidth: 2
             }]
         },
-        options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { family: "'Assistant', sans-serif" } } } } }
+        options: { 
+            responsive: true, 
+            maintainAspectRatio: false,
+            plugins: { 
+                legend: { 
+                    position: 'bottom', 
+                    labels: { 
+                        font: { family: "'Assistant', sans-serif" },
+                        boxWidth: 15,
+                        padding: 15
+                    } 
+                } 
+            } 
+        }
     });
 }
 
 function initAgeChart() {
-    const latestDemographics = knowledgeBase.demographicsHistory.find(d => d['שנה'] === 2025);
+    const latestDemographics = knowledgeBase.demographicsHistory.find(d => d['שנה'] === 2025) || knowledgeBase.demographicsHistory[knowledgeBase.demographicsHistory.length - 1];
     const totalPopulation = latestDemographics['אוכלוסייה כוללת'];
     const youngPercent = latestDemographics['אחוז צעירים (0–18)'];
     const seniorPercent = latestDemographics['אחוז מבוגרים (65+)'];
@@ -281,7 +360,7 @@ function initAgeChart() {
     };
 
     const ctx = document.getElementById('ageChart').getContext('2d');
-    new Chart(ctx, {
+    ageChartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
             labels: Object.keys(ageData),
@@ -292,12 +371,21 @@ function initAgeChart() {
                 borderRadius: 4
             }]
         },
-        options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { family: "'Assistant', sans-serif" } } }, y: { ticks: { font: { family: "'Assistant', sans-serif" } } } } }
+        options: { 
+            responsive: true, 
+            maintainAspectRatio: false,
+            indexAxis: 'y', 
+            plugins: { legend: { display: false } }, 
+            scales: { 
+                x: { ticks: { font: { family: "'Assistant', sans-serif" } } }, 
+                y: { ticks: { font: { family: "'Assistant', sans-serif" } } } 
+            } 
+        }
     });
 }
 
 // --- GEMINI API INTEGRATION ---
-const API_KEY ="AIzaSyD7he1t-eLRUPOjUvbSfImIBLhKelaoQbw"; // In a real app, this should be handled securely. Left empty for this environment.
+const API_KEY = "AIzaSyD7he1t-eLRUPOjUvbSfImIBLhKelaoQbw"; // In a real app, this should be handled securely. Left empty for this environment.
 const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${API_KEY}`;
 
 async function callGeminiAPI(systemPrompt, userPrompt) {
@@ -315,7 +403,7 @@ async function callGeminiAPI(systemPrompt, userPrompt) {
 
         if (!response.ok) {
             console.error("API Error Response:", await response.text());
-            return `שגיאה: לא ניתן היה ליצור קשר עם שירות code-cal. (סטטוס: ${response.status})`;
+            return `שגיאה: לא ניתן היה ליצור קשר עם שירות code-cal by mashcal. (סטטוס: ${response.status})`;
         }
 
         const result = await response.json();
@@ -335,7 +423,6 @@ async function callGeminiAPI(systemPrompt, userPrompt) {
 
 
 // --- CHATBOT LOGIC ---
-
 async function handleUserInput() {
     const query = chatInput.value.trim();
     if (query === "") return;
@@ -460,6 +547,46 @@ function scrollToBottom() {
     chatWindow.scrollTop = chatWindow.scrollHeight;
 }
 
+// --- MODAL & DATA HANDLING ---
+function processNewData() {
+    const category = dataCategorySelect.value;
+    const csvText = dataTextarea.value.trim();
+
+    if (!csvText) {
+        dataTextarea.classList.add('border-red-500');
+        return;
+    }
+    dataTextarea.classList.remove('border-red-500');
+
+    try {
+        const lines = csvText.split('\n');
+        const headers = lines.shift().split(',').map(h => h.trim());
+        const newRecords = lines.map(line => {
+            const values = line.split(',').map(v => v.trim());
+            const record = {};
+            headers.forEach((header, index) => {
+                record[header] = values[index];
+            });
+            return record;
+        });
+
+        if (knowledgeBase[category] && Array.isArray(knowledgeBase[category])) {
+            knowledgeBase[category].push(...newRecords);
+            dataTextarea.value = '';
+            dataModal.classList.add('hidden');
+            addBotMessage(`הוספתי בהצלחה ${newRecords.length} רשומות חדשות לקטגוריית "${categoryDisplayNames[category]}". המערכת עודכנה.`);
+            initDashboard(); // Refresh dashboard with new data
+        } else {
+            throw new Error('Category not found or is not an array.');
+        }
+
+    } catch (e) {
+        console.error("CSV Parsing Error:", e);
+        addBotMessage("שגיאה בעיבוד הנתונים. אנא ודא שהפורמט הוא CSV תקין והשורה הראשונה מכילה כותרות.");
+    }
+}
+
+
 // --- EVENT LISTENERS ---
 sendBtn.addEventListener('click', handleUserInput);
 chatInput.addEventListener('keydown', (e) => {
@@ -468,10 +595,25 @@ chatInput.addEventListener('keydown', (e) => {
     }
 });
 geminiBtn.addEventListener('click', handleStrategicSuggestion);
+// Modal listeners
+addDataBtn.addEventListener('click', () => {
+    dataModal.classList.remove('hidden');
+    dataModal.querySelector('.modal-content').classList.remove('scale-95');
+});
+closeModalBtn.addEventListener('click', () => {
+    dataModal.querySelector('.modal-content').classList.add('scale-95');
+    dataModal.classList.add('hidden');
+});
+addDataFormBtn.addEventListener('click', processNewData);
 
 // --- RUN ---
-document.addEventListener('DOMContentLoaded', initDashboard);
+document.addEventListener('DOMContentLoaded', () => {
+    populateCategorySelect();
+    initDashboard();
+    addBotMessage("שלום, אני מערכת התובנות של עיריית נהריה. מאגר הידע שלי עודכן עם הנתונים המלאים. איך אוכל לעזור?");
+});
 
 </script>
 </body>
 </html>
+
